@@ -148,6 +148,40 @@ This is required even for ECDSA verification, which uses random blinding.
 Q35 uses `BaseRngLib` for this driver. ArmVirt uses its existing timer-backed `RngLib`,
 which is suitable for development only, not production entropy.
 
+## Crypto Indicator Table
+
+Both platforms publish the EFI Crypto Indicator Table (ECIT) at ReadyToBoot.
+DXE image-verification records are collected directly; the MM-to-DXE bridge imports
+authenticated-variable records before the collector seals the table. This wiring enables
+capability reporting without changing Secure Boot acceptance policy.
+
+The Standalone MM registration library must be linked into only one reporting MM module
+per platform, currently `VariableStandaloneMm`.
+
+`DumpCryptoIndicatorTable.efi` is built but not included in the firmware volume.
+To validate either platform, create a shell startup script containing:
+
+```text
+map -r
+fs0:
+DumpCryptoIndicatorTable.efi
+```
+
+Run the matching firmware and copy the dump application to its shell filesystem:
+
+```bash
+stuart_build -c Platforms/<Package>/PlatformBuild.py TARGET=DEBUG \
+  FILE_REGEX=DumpCryptoIndicatorTable.efi STARTUP_NSH=<path-to-script> \
+  SHUTDOWN_AFTER_RUN=TRUE --FlashRom
+```
+
+Do not set `RUN_TESTS=TRUE`: the dump application does not produce JUnit results.
+Check the output for a valid checksum and five feature entries: Secure Boot image
+verification, image authorization, image revocation, database-update verification,
+and database-update authorization. Verification-capability payloads must be nonempty;
+table publication alone does not demonstrate successful provider queries or MM transport.
+The staging-only mock PEI record is not included on these platforms.
+
 ## References
 
 - [Installing and using Pytools](https://www.tianocore.org/edk2-pytool-extensions/using/install/)
