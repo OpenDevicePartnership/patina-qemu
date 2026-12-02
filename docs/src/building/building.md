@@ -33,6 +33,10 @@ your `PATH` (restarting the terminal if necessary) and follow the steps below to
 By default, Hafnium and TF-A (used in the `QemuArmVirtPkg` build) are pulled in as precompiled binaries. Passing
 `HAF_TFA_BUILD=TRUE` on the `stuart_build` command line recompiles these components. This is only supported on Linux
 as those projects do not build natively on Windows. They still use clang to compile.
+
+Stuart setup checks out Hafnium and TF-A without recursively downloading their nested submodules. Source builds
+only initialize Hafnium's `prebuilts`, `project/reference`, `third_party/dtc`, `third_party/googletest`, and
+TF-A's `contrib/libtl`. At this time, Shrinkwrap, Event Log, libTPM, and Mbed TLS are not initialized.
 ```
 
 ## Building with Pytools
@@ -65,16 +69,10 @@ as those projects do not build natively on Windows. They still use clang to comp
 
 4. **Initialize and update submodules.** Only when submodules have updated.
 
-    First time setup:
+    Use Stuart for both first-time setup and subsequent submodule updates:
 
     ```bash
     stuart_setup -c Platforms/<Package>/PlatformBuild.py
-    ```
-
-    Subsequent submodule updates:
-
-    ```bash
-    git submodule update --recursive
     ```
 
 5. **Initialize and update dependencies.** Only as needed when `ext_dep`s change.
