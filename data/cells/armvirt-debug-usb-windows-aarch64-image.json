@@ -3,10 +3,10 @@
   "os_artifact": "windows-aarch64-image",
   "os_boot_device": "USB",
   "platform": "ArmVirt",
-  "result": "success",
-  "run_id": "46587639265",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/46587639265",
+  "result": "failure",
+  "run_id": "46821777545",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/46821777545",
   "schema_version": 1,
   "target": "DEBUG",
-  "timestamp": "2026-12-01T06:23:48Z"
+  "timestamp": "2026-12-02T06:09:19Z"
 }
