@@ -116,7 +116,7 @@ class SettingsManager(UpdateSettingsManager, SetupSettingsManager, PrEvalSetting
             RequiredSubmodule("MU_BASECORE", False, ".pytool/CISettings.py"),
             RequiredSubmodule("Common/MU", False, ".pytool/CISettings.py"),
             RequiredSubmodule("Common/PATINA_EDK2", False, ".pytool/CISettings.py"),
-            RequiredSubmodule("Silicon/Arm/TFA", True),
+            RequiredSubmodule("Silicon/Arm/TFA", False),
             RequiredSubmodule("Silicon/Arm/HAF", False),
             RequiredSubmodule("Features/FFA", True),
         ]
@@ -822,13 +822,24 @@ class PlatformBuilder(UefiBuilder, BuildSettingsManager):
 
     def PlatformPreBuild(self):
         if self.env.GetValue("HAF_TFA_BUILD") == "TRUE":
-            haf_repo = git.Repo(Path(self.GetWorkspaceRoot()) / "Silicon/Arm/HAF")
-            try:
-                haf_repo.git.submodule("update", "--init", "--recursive")
-                logging.info("HAF submodule hydrated successfully")
-            except git.GitCommandError as e:
-                logging.error(f"Failed to hydrate HAF submodule: {e}")
-                return -1
+            required_submodules = {
+                "Silicon/Arm/TFA": ("contrib/libtl",),
+                "Silicon/Arm/HAF": (
+                    "prebuilts",
+                    "project/reference",
+                    "third_party/dtc",
+                    "third_party/googletest",
+                ),
+            }
+            for repo_path, submodule_paths in required_submodules.items():
+                try:
+                    with git.Repo(Path(self.GetWorkspaceRoot()) / repo_path) as repo:
+                        repo.git.submodule("sync", "--", *submodule_paths)
+                        repo.git.submodule("update", "--init", "--", *submodule_paths)
+                    logging.info(f"{repo_path} submodules hydrated successfully")
+                except git.GitCommandError as e:
+                    logging.error(f"Failed to hydrate {repo_path} submodules: {e}")
+                    return -1
         else:
             logging.info("HAF_TFA_BUILD=FALSE, skipping TF-A build and using prebuilt binaries. Make sure to build with HAF_TFA_BUILD=TRUE at least once to generate the necessary fip_blob_manifest.json for patching.")
 

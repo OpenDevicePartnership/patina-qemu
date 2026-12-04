@@ -89,7 +89,7 @@ runs:
       path: .git/modules
       key: ${{ runner.os }}-${{ inputs.platform-name }}-submodules-${{ steps.submodules-hash.outputs.hash}}
 
-  - name: Redirect Hafnium submodule URLs
+  - name: Redirect Hafnium and TF-A submodule URLs
     if: ${{ inputs.command == 'all' || inputs.command == 'build' }}
     shell: bash
     run: |

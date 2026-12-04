@@ -1,19 +1,18 @@
-# A simple composite action to redirect Hafnium submodule
-# URLs from git.trustedfirmware.org to GitHub mirrors.
+# A simple composite action to redirect Hafnium and TF-A submodule
+# URLs to GitHub mirrors.
 #
 # Copyright (c) Microsoft Corporation.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 #
 
-name: Redirect Hafnium Submodule URLs
+name: Redirect Hafnium and TF-A Submodule URLs
 description: >-
-  Redirects Hafnium submodule URLs from git.trustedfirmware.org to
-  GitHub mirrors.
+  Redirects Hafnium and TF-A submodule URLs to GitHub mirrors.
 
 runs:
   using: composite
   steps:
-    - name: Redirect Hafnium submodule URLs
+    - name: Redirect Hafnium and TF-A submodule URLs
       shell: bash
       run: |
         git config --global url."https://github.com/TF-Hafnium/hafnium-prebuilts".insteadOf "https://git.trustedfirmware.org/hafnium/prebuilts"
