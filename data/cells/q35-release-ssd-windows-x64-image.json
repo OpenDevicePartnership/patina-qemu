@@ -4,9 +4,9 @@
   "os_boot_device": "SSD",
   "platform": "Q35",
   "result": "success",
-  "run_id": "47999027796",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/47999027796",
+  "run_id": "48240785305",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/48240785305",
   "schema_version": 1,
   "target": "RELEASE",
-  "timestamp": "2026-12-08T06:13:58Z"
+  "timestamp": "2026-12-09T06:16:00Z"
 }

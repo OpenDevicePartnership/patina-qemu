@@ -4,9 +4,9 @@
   "os_boot_device": "USB",
   "platform": "ArmVirt",
   "result": "success",
-  "run_id": "47999027796",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/47999027796",
+  "run_id": "48240785305",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/48240785305",
   "schema_version": 1,
   "target": "DEBUG",
-  "timestamp": "2026-12-08T06:18:38Z"
+  "timestamp": "2026-12-09T06:20:45Z"
 }
