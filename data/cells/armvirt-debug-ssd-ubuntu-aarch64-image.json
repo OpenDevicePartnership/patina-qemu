@@ -4,9 +4,9 @@
   "os_boot_device": "SSD",
   "platform": "ArmVirt",
   "result": "success",
-  "run_id": "48484336314",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/48484336314",
+  "run_id": "48725338171",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/48725338171",
   "schema_version": 1,
   "target": "DEBUG",
-  "timestamp": "2026-12-10T06:15:39Z"
+  "timestamp": "2026-12-11T06:14:43Z"
 }
