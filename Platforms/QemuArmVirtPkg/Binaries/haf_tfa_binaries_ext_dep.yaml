@@ -8,9 +8,9 @@ scope: qemuarmvirt
 id: haf-tfa-bin
 type: web
 name: HAF_TFA_BUILD
-source: https://github.com/OpenDevicePartnership/patina-qemu/releases/download/v4.1.0/haf-tfa-firmware-v4.1.0.zip
-version: v4.1.0
-sha256: f4cb1bec5ff702531eb40ce2249d156eeff1e376ed34a1c3f4dd02be84052bcb
+source: https://github.com/OpenDevicePartnership/patina-qemu/releases/download/v5.0.0/haf-tfa-firmware-v5.0.0.zip
+version: v5.0.0
+sha256: 7b52e348e7069814a1602b8573c322ee28659d2d14fb95e2e8080dae4d6be56f
 internal_path: /
 compression_type: zip
 flags:
