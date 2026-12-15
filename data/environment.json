@@ -1,9 +1,9 @@
 {
   "patina_dxe_core_qemu_version": "5.0.1",
-  "patina_qemu_commit": "a2d3085448ad3ec2faed2a1a205d76163065925d",
+  "patina_qemu_commit": "55ce6dadb249f37bf605ac18175b96605cdf00f2",
   "patina_sdk_version": "24.4.0",
-  "run_id": "49224345419",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/49224345419",
+  "run_id": "49476100774",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/49476100774",
   "schema_version": 1,
-  "timestamp": "2026-12-14T06:20:59Z"
+  "timestamp": "2026-12-15T06:21:44Z"
 }
