@@ -4,7 +4,7 @@
     "shim_version": "1.58+15.8-0ubuntu1",
     "version": "1.202.5+2.12-1ubuntu7.3"
   },
-  "image_sha256": "ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2",
+  "image_sha256": "8b30889c4dd7210ebb9a875fb57ea0a678064afcbeea2c73fc921352dacf8757",
   "os_artifact": "ubuntu-x64-image",
   "os_family": "ubuntu",
   "os_version": "24.04.5 LTS",
