@@ -91,7 +91,7 @@ class QemuCommandBuilder:
         self._machine_added = True
 
         if self._architecture == QemuArchitecture.Q35:
-            self._args.extend(["-machine", "q35,smm=on"])
+            self._args.extend(["-machine", "q35,smm=on,i8042=off"])
         elif self._architecture == QemuArchitecture.ARM_VIRT:
             self._args.extend(["-machine", "virt,secure=on,virtualization=on,gic-version=3,mte=on,iommu=smmuv3"])
 
