@@ -2,7 +2,8 @@
 
 `QemuArmVirtPkg`...
 
-- Is a derivative of [ArmVirtPkg](https://github.com/tianocore/edk2/tree/master/ArmVirtPkg) based on the QEMU ARM-Virt machine type.
+- Is a derivative of [ArmVirtPkg](https://github.com/tianocore/edk2/tree/master/ArmVirtPkg) based on the QEMU ARM-Virt
+  machine type.
 - Will not support Legacy BIOS or CSM.
 - Will not support S3 sleep functionality.
 - Has 64-bit SEC and DXE phases.

@@ -113,7 +113,7 @@ TF-A's `contrib/libtl`. At this time, Shrinkwrap, Event Log, libTPM, and Mbed TL
 ### Custom Build Options
 
 | Option | Effect |
-|--------|--------|
+| -------- | -------- |
 | `SHUTDOWN_AFTER_RUN=TRUE` | Outputs a `startup.nsh` file to the location mapped as `fs0` with `reset -s` as the final line. Used in CI in combination with `--FlashOnly` to run QEMU to the UEFI shell and then execute the contents of `startup.nsh`. |
 | `QEMU_PATH=<path>` | Use a specific QEMU binary. |
 | `QEMU_HEADLESS=TRUE` | Run QEMU with no display. CI servers run headless and require this; locally it is not needed. |
