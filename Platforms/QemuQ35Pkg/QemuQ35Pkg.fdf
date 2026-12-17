@@ -487,6 +487,8 @@ INF  MdeModulePkg/Universal/EsrtFmpDxe/EsrtFmpDxe.inf
 INF  MdeModulePkg/Bus/Usb/UsbMouseAbsolutePointerDxe/UsbMouseAbsolutePointerDxe.inf
 INF  MsGraphicsPkg/PrintScreenLogger/PrintScreenLogger.inf
 INF  SecurityPkg/Hash2DxeCrypto/Hash2DxeCrypto.inf
+INF  SecurityPkg/CryptoIndicatorTable/CryptoIndicatorTableDxe.inf
+INF  SecurityPkg/CryptoIndicatorTable/CryptoIndicatorBridgeDxe.inf
 INF  MsCorePkg/AcpiRGRT/AcpiRgrt.inf
 
 #
