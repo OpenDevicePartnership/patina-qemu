@@ -1024,7 +1024,6 @@ QemuQ35Pkg/Library/ResetSystemLib/StandaloneMmResetSystemLib.inf
   # ISA Support
   #
   QemuQ35Pkg/SioBusDxe/SioBusDxe.inf
-  MdeModulePkg/Bus/Isa/Ps2KeyboardDxe/Ps2KeyboardDxe.inf
 
   #
   # ACPI Support
