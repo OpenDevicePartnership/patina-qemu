@@ -1,0 +1,23 @@
+## @file
+# Helpers for configuring the Patina Performance component from an EDK II platform.
+#
+# Copyright (c) Microsoft Corporation.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION           = 0x00010005
+  BASE_NAME             = BasePatinaPerformanceConfigLib
+  FILE_GUID             = CCABC39C-DF98-48BD-AB10-0054A303CCAB
+  MODULE_TYPE           = BASE
+  VERSION_STRING        = 1.0
+  LIBRARY_CLASS         = PatinaPerformanceConfigLib
+
+[Packages]
+  MdePkg/MdePkg.dec
+  QemuPkg/QemuPkg.dec
+
+[Sources]
+  BasePatinaPerformanceConfigLib.c
