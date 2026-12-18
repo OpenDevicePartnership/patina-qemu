@@ -69,6 +69,7 @@
   QemuFwCfgSimpleParserLib
   MtrrLib
   MemEncryptSevLib
+  PatinaPerformanceConfigLib
   PcdLib
   SmmRelocationLib
 
