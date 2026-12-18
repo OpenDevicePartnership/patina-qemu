@@ -24,6 +24,7 @@ from typing import Dict
 from Platforms.Common.Qemu import TestAppSupport
 from Platforms.Common.Qemu.QemuCommandBuilder import QemuCommandBuilder
 from Platforms.Common.Qemu.QemuCommandBuilder import QemuArchitecture
+from Platforms.Common.Qemu.TlsTestServer import TlsTestServer
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -188,12 +189,10 @@ def _parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--with-drive",
-        nargs="?",
         type=Path,
-        const=True,
         default=None,
         metavar="PATH",
-        help="Attach an existing drive image to QEMU."
+        help="Attach an existing drive image or a directory exposed as a FAT drive."
     )
     parser.add_argument(
         "--serial-port",
@@ -244,6 +243,40 @@ def _parse_arguments() -> argparse.Namespace:
         action="store_true",
         default=False,
         help="Run QEMU without a display (headless mode).",
+    )
+    parser.add_argument(
+        "--network",
+        action="store_true",
+        help="Attach a VirtIO NIC with isolated QEMU user networking (Q35 only).",
+    )
+    parser.add_argument(
+        "--network-capture",
+        type=Path,
+        help="Write the Q35 NIC's traffic to a pcap file. Requires --network.",
+    )
+    parser.add_argument(
+        "--guestfwd",
+        action="append",
+        default=[],
+        metavar="RULE",
+        help="Add a QEMU SLIRP guestfwd rule to --network (e.g. tcp:10.0.2.100:443-tcp:127.0.0.1:8443).",
+    )
+    parser.add_argument(
+        "--tls-test-server",
+        action="store_true",
+        default=False,
+        help="Start an ephemeral localhost TLS 1.3 HTTPS server forwarded to 10.0.2.100:443 and pass its Root CA via fw_cfg. Requires --network.",
+    )
+    parser.add_argument(
+        "--no-patch",
+        action="store_true",
+        help="Boot the supplied --pre-compiled-rom as-is without building or patching the DXE Core.",
+    )
+    parser.add_argument(
+        "--qemu-timeout",
+        type=int,
+        metavar="SECONDS",
+        help="Stop QEMU and fail if it does not exit within this many seconds.",
     )
     parser.add_argument(
         "--no-reboot",
@@ -305,11 +338,31 @@ def _configure_settings(args: argparse.Namespace) -> Dict[str, Path]:
             - patina_dxe_core_repo: The path to the patina-dxe-core-qemu repo.
             - ref_fd: The path to the file to use as a reference for patching.
             - skip_build: Whether to skip building the Rust DXE Core.
+            - skip_patch: Whether to boot the supplied firmware without patching it.
+            - qemu_timeout: Maximum QEMU run time in seconds (None disables the timeout).
             - test_apps: The test app drive directory and app names when --test-apps-dir is used (otherwise None).
             - test_results_file: Where to write the JSON test results summary (None to skip).
     """
-    if args.with_drive is not None and not args.with_drive.is_file():
-        raise ValueError(f"Drive image not found: {args.with_drive}")
+    if args.with_drive is not None and not (args.with_drive.is_file() or args.with_drive.is_dir()):
+        raise ValueError(f"Drive image or directory not found: {args.with_drive}")
+    if args.no_patch:
+        if not args.pre_compiled_rom:
+            raise ValueError("--no-patch requires --pre-compiled-rom.")
+        if (
+            args.config_file or args.custom_efi or args.features or args.crate_patch
+            or args.do_not_exit_on_patina_test_failure
+        ):
+            raise ValueError("--no-patch cannot be combined with DXE Core build or patch options.")
+    if args.network and args.platform != "Q35":
+        raise ValueError("--network is supported only on Q35.")
+    if args.network_capture is not None and not args.network:
+        raise ValueError("--network-capture requires --network.")
+    if args.guestfwd and not args.network:
+        raise ValueError("--guestfwd requires --network.")
+    if args.tls_test_server and not args.network:
+        raise ValueError("--tls-test-server requires --network.")
+    if args.qemu_timeout is not None and args.qemu_timeout <= 0:
+        raise ValueError("--qemu-timeout must be positive.")
 
     if args.test_apps_dir is not None:
         if not args.test_apps_dir.is_dir():
@@ -318,6 +371,8 @@ def _configure_settings(args: argparse.Namespace) -> Dict[str, Path]:
             raise ValueError("--test-apps-dir cannot be combined with --os or --shutdown-after-run.")
     elif args.test_results_file is not None:
         raise ValueError("--test-results-file requires --test-apps-dir.")
+
+    tls_server = None
 
     if args.platform == "Q35":
         if args.pre_compiled_rom:
@@ -391,12 +446,31 @@ def _configure_settings(args: argparse.Namespace) -> Dict[str, Path]:
             .with_usb_mouse()
             .with_storage(args.os, args.os_boot_device)
             .with_display(not args.headless)
-            .with_network(enabled=False)
             .with_gdb_server(args.gdb_port)
             .with_serial_port(args.serial_port)
             .with_monitor_port(args.monitor_port)
             .with_accel(single_thread=not args.os)
         )
+
+        if args.network:
+            netdev_opts = ["user", "id=net0", "restrict=on"]
+            for rule in args.guestfwd:
+                netdev_opts.append(f"guestfwd={rule}")
+            if args.tls_test_server:
+                tls_server = TlsTestServer().start()
+                netdev_opts.append(f"guestfwd={tls_server.guestfwd_arg}")
+                qemu_cmd_builder.with_custom("-fw_cfg", tls_server.fw_cfg_arg)
+            # Use the platform's SNP driver, not a second driver from a PCI option ROM.
+            qemu_cmd_builder.with_custom(
+                "-netdev", ",".join(netdev_opts),
+                "-device", "virtio-net-pci,netdev=net0,romfile=",
+            )
+            if args.network_capture is not None:
+                qemu_cmd_builder.with_custom(
+                    "-object", f"filter-dump,id=net_trace,netdev=net0,file={args.network_capture}",
+                )
+        else:
+            qemu_cmd_builder.with_network(enabled=False)
 
         if args.shutdown_after_run:
             shutdown_drive = _create_shutdown_drive(
@@ -571,9 +645,12 @@ def _configure_settings(args: argparse.Namespace) -> Dict[str, Path]:
         "qemu_cmd": [executable] + qemu_args,
         "patina_dxe_core_repo": args.patina_dxe_core_repo,
         "ref_fd": ref_fd,
-        "skip_build": args.no_build,
+        "skip_build": args.no_build or args.no_patch,
+        "skip_patch": args.no_patch,
+        "qemu_timeout": args.qemu_timeout,
         "test_apps": test_apps,
         "test_results_file": args.test_results_file,
+        "tls_server": tls_server,
         "toolchain": "CLANGPDB",
     }
 
@@ -605,6 +682,7 @@ def _print_configuration(settings: Dict[str, Path]) -> None:
     logging.info(f" - Build Target: {settings['build_target']}")
     logging.info(f" - Toolchain: CLANGPDB")
     logging.info(f" - Skip Build: {settings['skip_build']}")
+    logging.info(f" - Skip Patch: {settings['skip_patch']}")
     logging.info(f" - QEMU Command Line: {settings['qemu_cmd']}")
 
 
@@ -660,7 +738,7 @@ def _run_qemu(settings: Dict[str, Path]) -> None:
     Runs QEMU with the specified settings.
 
     """
-    logging.info("[3]. Running QEMU with Patched Binary...\n")
+    logging.info("[3]. Running QEMU...\n")
     if os.name == "nt":
         import ctypes
 
@@ -678,7 +756,7 @@ def _run_qemu(settings: Dict[str, Path]) -> None:
     BENIGN_QEMU_EXIT_CODES = {0xC00000FD, 33}
 
     try:
-        subprocess.run(settings["qemu_cmd"], check=True)
+        subprocess.run(settings["qemu_cmd"], check=True, timeout=settings["qemu_timeout"])
     except subprocess.CalledProcessError as e:
         if e.returncode not in BENIGN_QEMU_EXIT_CODES:
             raise
@@ -756,9 +834,12 @@ def main() -> None:
                 f"Rust DXE Core Build Time: {build_end_time - build_start_time:.2f} seconds.\n"
             )
         elif settings["skip_build"]:
-            logging.info("[1]. Skipping build, using pre-built binary.\n")
+            logging.info("[1]. Skipping build.\n")
 
-        _patch_rust_binary(settings)
+        if settings["skip_patch"]:
+            logging.info("[2]. Skipping patch, using firmware as-is.\n")
+        else:
+            _patch_rust_binary(settings)
         end_time = timeit.default_timer()
         logging.info(
             f"Total time to get to kick off QEMU: {end_time - start_time:.2f} seconds.\n"
@@ -775,9 +856,25 @@ def main() -> None:
             if failures:
                 logging.error(f"{failures} test failure(s) detected.")
                 exit(1)
+
+        if settings["tls_server"] is not None:
+            srv = settings["tls_server"]
+            logging.info(
+                f"TlsTestServer summary: handled={srv.requests_handled}, "
+                f"versions={srv.negotiated_versions}, ciphers={srv.negotiated_ciphers}"
+            )
+            if srv.requests_handled == 0:
+                logging.error("TlsTestServer did not receive any valid /hello TLS 1.3 requests from the guest.")
+                exit(1)
     except subprocess.CalledProcessError as e:
         logging.error(f"Failed with error #{e.returncode}.")
         exit(e.returncode)
+    except subprocess.TimeoutExpired as e:
+        logging.error(f"QEMU did not exit within {e.timeout} seconds.")
+        exit(1)
+    finally:
+        if settings["tls_server"] is not None:
+            settings["tls_server"].stop()
 
 
 if __name__ == "__main__":
