@@ -37,6 +37,7 @@
   MemoryAllocationLib
   HobLib
   PanicLib
+  PatinaPerformanceConfigLib
   SecPlatformSmmuConfigLib
 
 [Sources.common]

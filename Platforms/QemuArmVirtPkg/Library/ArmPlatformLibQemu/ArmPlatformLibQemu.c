@@ -17,6 +17,7 @@
 #include <Library/HobLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PanicLib.h>
+#include <Library/PatinaPerformanceConfigLib.h>
 #include <Library/PcdLib.h>
 #include <Library/PerformanceLib.h>
 #include <Library/SecPlatformSmmuConfigLib.h>
@@ -421,7 +422,7 @@ ArmPlatformGetVirtualMemoryMap (
     PerfMask = PcdGet8 (PcdPerformanceLibraryPropertyMask);
     if ((PerfMask & PERFORMANCE_LIBRARY_PROPERTY_MEASUREMENT_ENABLED) != 0) {
       PerfConfigHob->Enabled             = TRUE;
-      PerfConfigHob->EnabledMeasurements = PerfMask;
+      PerfConfigHob->EnabledMeasurements = ConvertEdk2MaskToPatina (PerfMask);
     }
 
  #endif
