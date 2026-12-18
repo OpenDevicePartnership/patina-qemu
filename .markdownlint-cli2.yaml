@@ -14,14 +14,9 @@ config:
     tables: false
   MD033:
     allowed_elements: ["a", "b", "br", "center", "div", "iframe", "script", "small", "style"]
-gitignore: true
 globs:
   - "**/*.md"
 ignores:
   - "**/.*"
   - "**/.*/**"
   - docs/src/SUMMARY.md
-  - "Common/**"
-  - "Features/**"
-  - "MU_BASECORE/**"
-  - "Silicon/**"
