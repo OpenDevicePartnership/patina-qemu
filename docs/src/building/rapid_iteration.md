@@ -34,3 +34,18 @@ python build_and_run_rust_binary.py -p Q35
 
 Use `python build_and_run_rust_binary.py -h` to see all related options, including the ARM Virt platform target and
 debugger configuration flags.
+
+### Q35 network smoke tests
+
+Use `--network` to attach a VirtIO NIC to isolated QEMU user networking with a local DHCP server. The NIC uses the
+firmware's SNP driver instead of a PCI option ROM. To build a Rust DXE Core with the `network` feature and capture
+DHCP traffic:
+
+```powershell
+python build_and_run_rust_binary.py -p Q35 --features network --network --network-capture q35-network.pcap `
+  --pre-compiled-rom C:\test\QEMUQ35_CODE.fd --with-drive C:\test\shell-drive --headless --qemu-timeout 90
+```
+
+It is recommended to use disposable CODE and VARS files as the script patches the CODE file and QEMU writes to the
+adjacent `QEMUQ35_VARS.fd`. A directory passed to `--with-drive` is mounted as a writable FAT drive and can contain
+`startup.nsh`, EFI test files, and a final `reset -s` command to shut the guest down.
