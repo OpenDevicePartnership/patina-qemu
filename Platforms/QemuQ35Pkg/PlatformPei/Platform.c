@@ -23,6 +23,7 @@
 #include <Library/HobLib.h>
 #include <Library/IoLib.h>
 #include <Library/MemoryAllocationLib.h>
+#include <Library/PatinaPerformanceConfigLib.h>
 #include <Library/PcdLib.h>
 #include <Library/PciLib.h>
 #include <Library/PeimEntryPoint.h>
@@ -806,7 +807,7 @@ PublishPatinaPerformanceConfigHob (
   PerformancePropertyMask = PcdGet8 (PcdPerformanceLibraryPropertyMask);
   if (PerformancePropertyMask & PERFORMANCE_LIBRARY_PROPERTY_MEASUREMENT_ENABLED) {
     PatinaPerformanceConfigHob->Enabled             = TRUE;
-    PatinaPerformanceConfigHob->EnabledMeasurements = PerformancePropertyMask;
+    PatinaPerformanceConfigHob->EnabledMeasurements = ConvertEdk2MaskToPatina (PerformancePropertyMask);
   }
 
  #endif
