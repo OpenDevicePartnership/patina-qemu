@@ -77,9 +77,6 @@ CONST UINT8  PciHostIrqs[] = {
 #define gP2PBridge \
   PCI_DEVICE_PATH_NODE(0, 0x1e)
 
-#define gPnpPs2Keyboard \
-  PNPID_DEVICE_PATH_NODE(0x0303)
-
 #define gPnp16550ComPort \
   PNPID_DEVICE_PATH_NODE(0x0501)
 
@@ -160,7 +157,6 @@ typedef struct {
 } USB_KEYBOARD_DEVICE_PATH;
 #pragma pack ()
 
-ACPI_HID_DEVICE_PATH  gPnpPs2KeyboardDeviceNode  = gPnpPs2Keyboard;
 ACPI_HID_DEVICE_PATH  gPnp16550ComPortDeviceNode = gPnp16550ComPort;
 UART_DEVICE_PATH      gUartDeviceNode            = gUart;
 VENDOR_DEVICE_PATH    gTerminalTypeDeviceNode    = gPcAnsiTerminal;
@@ -656,7 +652,7 @@ Error:
 }
 
 /**
-  Add IsaKeyboard to ConIn; add IsaSerial to ConOut, ConIn, ErrOut.
+  Add IsaSerial to ConOut, ConIn, ErrOut.
 
   @param[in] DeviceHandle  Handle of the LPC Bridge device.
 
@@ -689,19 +685,8 @@ PrepareLpcBridgeDevicePath (
   TempDevicePath = DevicePath;
 
   //
-  // Register Keyboard
-  //
-  DevicePath = AppendDevicePathNode (
-                 DevicePath,
-                 (EFI_DEVICE_PATH_PROTOCOL *)&gPnpPs2KeyboardDeviceNode
-                 );
-
-  EfiBootManagerUpdateConsoleVariable (ConIn, DevicePath, NULL);
-
-  //
   // Register COM1
   //
-  DevicePath                     = TempDevicePath;
   gPnp16550ComPortDeviceNode.UID = 0;
 
   DevicePath = AppendDevicePathNode (
@@ -1046,8 +1031,7 @@ DetectAndPreparePlatformPciDevicePath (
       )
   {
     //
-    // Add IsaKeyboard to ConIn,
-    // add IsaSerial to ConOut, ConIn, ErrOut
+    // Add IsaSerial to ConOut, ConIn, ErrOut
     //
     DEBUG ((DEBUG_INFO, "Found LPC Bridge device\n"));
     PrepareLpcBridgeDevicePath (Handle);
