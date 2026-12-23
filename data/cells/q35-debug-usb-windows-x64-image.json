@@ -4,9 +4,9 @@
   "os_boot_device": "USB",
   "platform": "Q35",
   "result": "success",
-  "run_id": "50986509325",
-  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/50986509325",
+  "run_id": "51261896816",
+  "run_url": "https://github.com/OpenDevicePartnership/patina-qemu/actions/runs/51261896816",
   "schema_version": 1,
   "target": "DEBUG",
-  "timestamp": "2026-12-22T06:13:58Z"
+  "timestamp": "2026-12-23T06:16:12Z"
 }
