@@ -36,6 +36,10 @@
 [Guids]
   gQemuArmVirtPkgTokenSpaceGuid                             = { 0xaca66fd6, 0xb1a8, 0x40ec, { 0xbc, 0x62, 0xa1, 0xba, 0x8, 0xd7, 0x93, 0xb4 } }
 
+[PcdsFeatureFlag]
+  # Enable the EL2 host translation regime (E2H) on ArmVirt.
+  gQemuArmVirtPkgTokenSpaceGuid.PcdEnableE2h|FALSE|BOOLEAN|0x0000000E
+
 [PcdsFixedAtBuild]
   ##
   # This is the physical address of the flash allocated for NV storage, including

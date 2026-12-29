@@ -395,6 +395,23 @@ ArmPlatformGetVirtualMemoryMap (
   UINT8                          PerfMask;
  #endif
 
+  if (FeaturePcdGet (PcdEnableE2h)) {
+    // PeilessSec has configured HCR_EL2.TGE but has not enabled the MMU yet.
+    if (ArmReadCurrentEL () != AARCH64_EL2) {
+      PANIC ("ArmVirt E2H requires booting at EL2.\n");
+    }
+
+    ArmWriteHcr (ArmReadHcr () | ARM_HCR_E2H);
+    ArmInstructionSynchronizationBarrier ();
+    if ((ArmReadHcr () & ARM_HCR_E2H) == 0) {
+      PANIC ("ArmVirt E2H requires a CPU with VHE support.\n");
+    }
+
+    // With E2H set, CPACR_EL1 accesses CPTR_EL2 from EL2.
+    ArmWriteCpacr (CPACR_DEFAULT);
+    ArmInstructionSynchronizationBarrier ();
+  }
+
   TpmBase = PcdGet64 (PcdTpmBaseAddress);
   TpmSize = PcdGet32 (PcdTpmCrbRegionSize);
 

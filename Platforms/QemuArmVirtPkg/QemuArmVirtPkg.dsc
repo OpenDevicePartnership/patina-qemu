@@ -55,6 +55,9 @@
 !ifndef TPM2_ENABLE
   DEFINE TPM2_ENABLE             = FALSE
 !endif
+!ifndef ARMVIRT_E2H_ENABLE
+  DEFINE ARMVIRT_E2H_ENABLE      = FALSE
+!endif
   DEFINE TPM2_CONFIG_ENABLE      = FALSE
   DEFINE BUILD_UNIT_TESTS        = TRUE
 
@@ -512,6 +515,7 @@
 
   gEmbeddedTokenSpaceGuid.PcdPrePiProduceMemoryTypeInformationHob|TRUE
   gQemuPkgTokenSpaceGuid.PcdEnableMemoryProtection|$(MEMORY_PROTECTION)
+  gQemuArmVirtPkgTokenSpaceGuid.PcdEnableE2h|$(ARMVIRT_E2H_ENABLE)
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerLocator|TRUE
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerAutoWrapEnable|TRUE
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerFixedInRAM|TRUE
