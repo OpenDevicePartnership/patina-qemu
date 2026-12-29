@@ -17,3 +17,8 @@ features like TrustZone and PCI-E.
 
 `QemuArmVirtPkg` uses the Patina repositories and EDK II PyTools for its build operations. See
 [Building the Firmware](../building/building.md) for full instructions.
+
+### E2H
+
+ArmVirt supports running in E2H mode, which is now the default for Arm v9. Pass `BLD_*_ARMVIRT_E2H_ENABLE=TRUE` on the
+CLI to enable it. This will eventually be the default.

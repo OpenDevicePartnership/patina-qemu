@@ -36,7 +36,7 @@ jobs:
 
   # Builds the platform(s) in this repository as defined by the matrix.
   build:
-    name: Build ${{ matrix.platform }} ${{ matrix.target }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} ${{ matrix.variant }}
+    name: Build ${{ matrix.platform }} ${{ matrix.target }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} ${{ matrix.variant }}${{ matrix.e2h && ' E2H' || '' }}
 
     needs: vars
 
@@ -59,8 +59,11 @@ jobs:
         container: ['', '${{ needs.vars.outputs.container-image }}']
         platform: [Q35, ArmVirt]
         variant: [DEF, TPM]
+        e2h: [false, true]
 
         exclude:
+          - platform: Q35
+            e2h: true
           # Exclude mismatched platform/config pairings
           - platform: Q35
             config: 'Platforms/QemuArmVirtPkg/PlatformBuild.py'
@@ -119,7 +122,9 @@ jobs:
           platform-config: ${{ matrix.config }}
           platform-name: ${{ matrix.platform }}
           target: ${{ matrix.target }}
-          stuart-args: 'SHUTDOWN_AFTER_RUN=TRUE FILE_REGEX=*TestApp*.efi RUN_TESTS=TRUE QEMU_HEADLESS=TRUE ${{ env.TPM_ARGS }}'
+          stuart-args: >-
+            SHUTDOWN_AFTER_RUN=TRUE FILE_REGEX=*TestApp*.efi RUN_TESTS=TRUE QEMU_HEADLESS=TRUE ${{ env.TPM_ARGS }}
+            ${{ matrix.e2h && 'BLD_*_ARMVIRT_E2H_ENABLE=TRUE' || '' }}
 
       - name: Run ${{ matrix.platform }} ${{ matrix.target }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} ${{ matrix.variant }}
         timeout-minutes: 15
@@ -131,13 +136,14 @@ jobs:
           target: ${{ matrix.target }}
           stuart-args: >-
             ${{ matrix.platform == 'Q35' && matrix.os == 'ubuntu-latest' && 'QEMU_ACCEL=kvm' || '' }}
+            ${{ matrix.e2h && 'QEMU_ACCEL=tcg BLD_*_ARMVIRT_E2H_ENABLE=TRUE' || '' }}
             SHUTDOWN_AFTER_RUN=TRUE FILE_REGEX=*TestApp*.efi RUN_TESTS=TRUE QEMU_HEADLESS=TRUE ${{ env.TPM_ARGS }}
 
       - name: Publish Logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: build-logs-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.variant }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }}
+          name: build-logs-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.variant }}${{ matrix.e2h && '-E2H' || '' }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }}
           path: ${{ steps.build-platform.outputs.log-path }}
 
       - name: Publish Q35 release binaries
@@ -152,7 +158,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish ArmVirt release binaries
-        if: ${{ github.event_name == 'release' && matrix.platform == 'ArmVirt' && matrix.variant == 'DEF' }}
+        if: ${{ github.event_name == 'release' && matrix.platform == 'ArmVirt' && matrix.variant == 'DEF' && !matrix.e2h }}
         uses: actions/upload-artifact@v7
         with:
           name: release-bin-${{ matrix.platform }}-${{ matrix.target }} ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }}
@@ -322,6 +328,7 @@ jobs:
   # be targeted at a single job, instead of all the jobs in the matrix, which may change over time.
   finalize:
     name: Finalize CI
+    if: always()
 
     runs-on: ubuntu-latest
 
@@ -329,4 +336,9 @@ jobs:
 
     steps:
       - name: Finish
-        run: echo "All builds complete"
+        run: |
+          if [[ "${{ needs.build.result }}" != "success" ]]; then
+            echo "::error::Platform builds and boot tests did not all succeed."
+            exit 1
+          fi
+          echo "All builds complete"
