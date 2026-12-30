@@ -185,6 +185,7 @@ class QemuRunner(uefi_helper_plugin.IUefiHelperPlugin):
             .with_rom_path(rom_path)
             .with_usb_controller()
             .with_usb_mouse()
+            .with_usb_keyboard()
             .with_usb_storage(install_files, "install_disk")
             .with_storage(path_to_os, os_boot_device)
             .with_virtual_drive(None if path_to_os else virtual_drive)
