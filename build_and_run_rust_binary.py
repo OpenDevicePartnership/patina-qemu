@@ -389,6 +389,7 @@ def _configure_settings(args: argparse.Namespace) -> Dict[str, Path]:
             .with_rom_path(rom_path)
             .with_usb_controller()
             .with_usb_mouse()
+            .with_usb_keyboard()
             .with_storage(args.os, args.os_boot_device)
             .with_display(not args.headless)
             .with_network(enabled=False)
